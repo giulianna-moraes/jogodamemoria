@@ -1,0 +1,485 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jogo da Memória - Inovação e Empreendedorismo</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body{
+    font-family:'Segoe UI',sans-serif;
+    background:linear-gradient(135deg,#f6f8ff,#eef4ff);
+}
+
+#game-wrap{
+    padding:30px;
+    min-height:100vh;
+}
+
+#header{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+#header h1{
+    font-size:42px;
+    font-weight:700;
+    color:#24324d;
+    margin-bottom:8px;
+}
+
+#header p{
+    font-size:18px;
+    color:#667085;
+}
+
+#stats{
+    display:flex;
+    justify-content:center;
+    gap:40px;
+    margin-bottom:25px;
+    flex-wrap:wrap;
+}
+
+.stat{
+    background:white;
+    padding:15px 25px;
+    border-radius:16px;
+    box-shadow:0 4px 15px rgba(0,0,0,.08);
+    min-width:140px;
+}
+
+.stat-val{
+    font-size:32px;
+    font-weight:700;
+    color:#24324d;
+}
+
+.stat-lbl{
+    font-size:14px;
+    color:#667085;
+}
+
+#legend{
+    display:flex;
+    justify-content:center;
+    gap:30px;
+    margin-bottom:25px;
+    flex-wrap:wrap;
+}
+
+.legend-item{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:16px;
+    color:#475467;
+}
+
+.legend-dot{
+    width:18px;
+    height:18px;
+    border-radius:6px;
+}
+
+.dot-titulo{
+    background:#8B7CF6;
+}
+
+.dot-def{
+    background:#39B980;
+}
+
+#board{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:15px;
+    max-width:1200px;
+    margin:auto;
+}
+
+.card{
+    height:140px;
+    cursor:pointer;
+    perspective:1000px;
+}
+
+.card-inner{
+    width:100%;
+    height:100%;
+    position:relative;
+    transform-style:preserve-3d;
+    transition:transform .5s;
+}
+
+.card.flipped .card-inner,
+.card.matched .card-inner{
+    transform:rotateY(180deg);
+}
+
+.card-front,
+.card-back{
+    position:absolute;
+    width:100%;
+    height:100%;
+    border-radius:18px;
+    backface-visibility:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:12px;
+}
+
+.card-front{
+    background:white;
+    border:2px solid #d0d5dd;
+    box-shadow:0 4px 15px rgba(0,0,0,.08);
+    transition:.3s;
+}
+
+.card:hover .card-front{
+    transform:scale(1.03);
+}
+
+.card-front span{
+    font-size:42px;
+}
+
+.card-back{
+    transform:rotateY(180deg);
+}
+
+.tipo-titulo .card-back{
+    background:linear-gradient(135deg,#EEEAFE,#D9D4FF);
+    border:2px solid #8B7CF6;
+}
+
+.tipo-titulo .card-back p{
+    color:#2E2478;
+}
+
+.tipo-def .card-back{
+    background:linear-gradient(135deg,#E7FFF5,#CBF5E5);
+    border:2px solid #39B980;
+}
+
+.tipo-def .card-back p{
+    color:#0A5947;
+}
+
+.card-back p{
+    font-size:18px;
+    font-weight:600;
+    line-height:1.4;
+}
+
+.card.matched .card-front,
+.card.matched .card-back{
+    opacity:.65;
+}
+
+#btn-restart{
+    display:block;
+    margin:30px auto;
+    padding:14px 40px;
+    border:none;
+    border-radius:14px;
+    background:#4F46E5;
+    color:white;
+    font-size:18px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.3s;
+}
+
+#btn-restart:hover{
+    background:#4338CA;
+    transform:translateY(-2px);
+}
+
+#win-msg{
+    display:none;
+    text-align:center;
+    margin-top:30px;
+    padding:25px;
+    border-radius:20px;
+    background:white;
+    box-shadow:0 4px 15px rgba(0,0,0,.08);
+}
+
+#win-msg h2{
+    font-size:32px;
+    margin-bottom:10px;
+    color:#24324d;
+}
+
+#win-msg p{
+    font-size:20px;
+    color:#667085;
+}
+
+@media(max-width:900px){
+    #board{
+        grid-template-columns:repeat(4,1fr);
+    }
+
+    .card{
+        height:120px;
+    }
+
+    .card-back p{
+        font-size:15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="game-wrap">
+
+    <div id="header">
+        <h1>🎯 Jogo da Memória</h1>
+        <p>Encontre o projeto e sua definição correspondente</p>
+    </div>
+
+    <div id="stats">
+        <div class="stat">
+            <div class="stat-val" id="s-jogadas">0</div>
+            <div class="stat-lbl">Jogadas</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-val" id="s-pares">0</div>
+            <div class="stat-lbl">Pares Encontrados</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-val">10</div>
+            <div class="stat-lbl">Total de Pares</div>
+        </div>
+    </div>
+
+    <div id="legend">
+        <div class="legend-item">
+            <div class="legend-dot dot-titulo"></div>
+            Título
+        </div>
+
+        <div class="legend-item">
+            <div class="legend-dot dot-def"></div>
+            Definição
+        </div>
+    </div>
+
+    <div id="board"></div>
+
+    <div id="win-msg">
+        <h2>🎉 Parabéns!</h2>
+        <p id="win-text"></p>
+    </div>
+
+    <button id="btn-restart">🔄 Reiniciar Jogo</button>
+
+</div>
+
+<script>
+
+const pares = [
+  { id: 0, titulo: "Entre luzes", def: "Serviço de leitura noturna" },
+  { id: 1, titulo: "SensorialX", def: "Sala de experiências sensoriais" },
+  { id: 2, titulo: "Louweb", def: "Lousa inteligente educacional" },
+  { id: 3, titulo: "PluzzeBox", def: "Caixa de jogos surpresa" },
+  { id: 4, titulo: "Chronos", def: "Escova de dente automatizada" },
+  { id: 5, titulo: "Self-Care", def: "Pontos de ajuda para motoboys" },
+  { id: 6, titulo: "Carbrain", def: "Carro que funciona como um submarino" },
+  { id: 7, titulo: "LocEsport", def: "Aluguel de equipamentos para esportes" },
+  { id: 8, titulo: "Re-Smart", def: "Adaptador que reutiliza aparelhos antigos para virar IA" },
+  { id: 9, titulo: "Omni-Verde", def: "Lixeira que transforma o lixo em blocos e adubo" }
+];
+
+const EMOJI_TITULO = "💡";
+const EMOJI_DEFINICAO = "📝";
+
+let cards = [];
+let flipped = [];
+let matched = 0;
+let jogadas = 0;
+let locked = false;
+
+function shuffle(arr){
+    for(let i = arr.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+}
+
+function buildCards(){
+
+    cards = [];
+
+    pares.forEach((p)=>{
+
+        cards.push({
+            pairId:p.id,
+            tipo:"titulo",
+            text:p.titulo
+        });
+
+        cards.push({
+            pairId:p.id,
+            tipo:"def",
+            text:p.def
+        });
+
+    });
+
+    shuffle(cards);
+}
+
+function render(){
+
+    const board = document.getElementById("board");
+    board.innerHTML = "";
+
+    cards.forEach((card,index)=>{
+
+        const div = document.createElement("div");
+
+        div.className = `card tipo-${card.tipo}`;
+
+        div.innerHTML = `
+        <div class="card-inner">
+
+            <div class="card-front">
+                <span>
+                    ${card.tipo === "titulo"
+                        ? EMOJI_TITULO
+                        : EMOJI_DEFINICAO}
+                </span>
+            </div>
+
+            <div class="card-back">
+                <p>${card.text}</p>
+            </div>
+
+        </div>
+        `;
+
+        div.addEventListener("click",()=>handleClick(div,index));
+
+        board.appendChild(div);
+
+    });
+
+}
+
+function handleClick(div,index){
+
+    if(locked) return;
+
+    if(div.classList.contains("flipped")) return;
+
+    if(div.classList.contains("matched")) return;
+
+    div.classList.add("flipped");
+
+    flipped.push({div,index});
+
+    if(flipped.length === 2){
+
+        jogadas++;
+        document.getElementById("s-jogadas").textContent = jogadas;
+
+        checkMatch();
+
+    }
+
+}
+
+function checkMatch(){
+
+    locked = true;
+
+    const [a,b] = flipped;
+
+    const cardA = cards[a.index];
+    const cardB = cards[b.index];
+
+    if(
+        cardA.pairId === cardB.pairId &&
+        cardA.tipo !== cardB.tipo
+    ){
+
+        a.div.classList.add("matched");
+        b.div.classList.add("matched");
+
+        matched++;
+
+        document.getElementById("s-pares").textContent = matched;
+
+        flipped = [];
+        locked = false;
+
+        if(matched === pares.length){
+            showWin();
+        }
+
+    }else{
+
+        setTimeout(()=>{
+
+            a.div.classList.remove("flipped");
+            b.div.classList.remove("flipped");
+
+            flipped = [];
+            locked = false;
+
+        },1000);
+
+    }
+
+}
+
+function showWin(){
+
+    document.getElementById("win-text").textContent =
+    `Vocês encontraram os ${matched} pares em ${jogadas} jogadas!`;
+
+    document.getElementById("win-msg").style.display = "block";
+
+}
+
+function restart(){
+
+    matched = 0;
+    jogadas = 0;
+    flipped = [];
+    locked = false;
+
+    document.getElementById("s-jogadas").textContent = "0";
+    document.getElementById("s-pares").textContent = "0";
+    document.getElementById("win-msg").style.display = "none";
+
+    buildCards();
+    render();
+}
+
+document.getElementById("btn-restart")
+.addEventListener("click",restart);
+
+restart();
+
+</script>
+
+</body>
+</html>
+
